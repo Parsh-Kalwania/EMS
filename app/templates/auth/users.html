@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block page_title %}Manage users{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Manage users</h1>
+        <p>Accounts that can sign in to {{ app_name }}.</p>
+    </div>
+</div>
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td class="cell-name">{{ user.name }} {% if user.id == current_user.id %}<span class="badge badge-neutral">You</span>{% endif %}</td>
+                <td>{{ user.email }}</td>
+                <td><span class="badge {{ 'badge-accent' if user.is_admin else 'badge-sage' }}">{{ user.role }}</span></td>
+                <td><span class="badge {{ 'badge-sage' if user.is_active_account else 'badge-danger' }}">{{ 'Active' if user.is_active_account else 'Deactivated' }}</span></td>
+                <td>{{ user.created_at.strftime('%d %b %Y') }}</td>
+                <td class="cell-actions">
+                    {% if user.id != current_user.id %}
+                    <form method="POST" action="{{ url_for('auth.toggle_role', user_id=user.id) }}">
+                        <button type="submit" class="btn btn-outline btn-sm">{{ 'Make employee' if user.is_admin else 'Make admin' }}</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('auth.toggle_active', user_id=user.id) }}">
+                        <button type="submit" class="btn btn-sm {{ 'btn-outline' if user.is_active_account else 'btn-primary' }}">{{ 'Deactivate' if user.is_active_account else 'Reactivate' }}</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

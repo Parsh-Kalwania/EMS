@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block page_title %}Employees{% endblock %}
+{% block content %}
+
+{% macro sort_link(col, label) %}
+  {% set next_order = 'desc' if (sort == col and order == 'asc') else 'asc' %}
+  <a class="{{ 'active' if sort == col else '' }}"
+     href="{{ url_for('employee.employee_list', q=search, department=selected_department, sort=col, order=next_order, page=1) }}">
+    {{ label }}
+    {% if sort == col %}
+      {{ '↑' if order == 'asc' else '↓' }}
+    {% endif %}
+  </a>
+{% endmacro %}
+
+<div class="page-header">
+    <div>
+        <h1>Employees</h1>
+        <p>{{ pagination.total }} total &middot; page {{ pagination.page }} of {{ pagination.pages or 1 }}</p>
+    </div>
+    {% if current_user.is_admin %}
+    <a href="{{ url_for('employee.employeeAdd') }}" class="btn btn-primary">+ Add employee</a>
+    {% endif %}
+</div>
+
+<form method="GET" action="{{ url_for('employee.employee_list') }}" class="toolbar">
+    <div class="field grow-2">
+        <label for="q">Search</label>
+        <input type="text" id="q" name="q" class="form-control" placeholder="Search by name or email" value="{{ search }}">
+    </div>
+
+    <div class="field">
+        <label for="department">Department</label>
+        <select id="department" name="department" class="form-control">
+            <option value="">All departments</option>
+            {% for dept in departments %}
+            <option value="{{ dept }}" {{ 'selected' if dept == selected_department else '' }}>{{ dept }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <input type="hidden" name="order" value="{{ order }}">
+
+    <div class="toolbar-actions">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        {% if search or selected_department %}
+        <a href="{{ url_for('employee.employee_list') }}" class="btn btn-ghost">Clear</a>
+        {% endif %}
+    </div>
+</form>
+
+<div class="table-wrap">
+    {% if employees %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>{{ sort_link('name', 'Name') }}</th>
+                <th>{{ sort_link('department', 'Department') }}</th>
+                <th>{{ sort_link('salary', 'Salary') }}</th>
+                <th>{{ sort_link('email', 'Email') }}</th>
+                <th>{{ sort_link('date_joined', 'Joined') }}</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in employees %}
+            <tr>
+                <td class="cell-name">{{ emp.name }}</td>
+                <td><span class="badge badge-sage">{{ emp.department }}</span></td>
+                <td>${{ "%.2f"|format(emp.salary) }}</td>
+                <td>{{ emp.email }}</td>
+                <td>{{ emp.date_joined.strftime('%d %b %Y') }}</td>
+                <td class="cell-actions">
+                    <a href="{{ url_for('employee.employeeDetail', id=emp.id) }}" class="btn btn-outline btn-sm">View</a>
+                    {% if current_user.is_admin %}
+                    <a href="{{ url_for('employee.employeeUpdate', id=emp.id) }}" class="btn btn-outline btn-sm">Edit</a>
+                    <form method="POST" action="{{ url_for('employee.employeeDelete', id=emp.id) }}" data-confirm="Remove {{ emp.name }}? This can't be undone.">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="pagination">
+        <div class="pagination-info">
+            Showing {{ employees|length }} of {{ pagination.total }} employees
+        </div>
+        <div class="pagination-links">
+            <a class="page-link {{ 'disabled' if not pagination.has_prev else '' }}"
+               href="{{ url_for('employee.employee_list', q=search, department=selected_department, sort=sort, order=order, page=pagination.prev_num or 1) }}">‹</a>
+
+            {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if p %}
+                <a class="page-link {{ 'active' if p == pagination.page else '' }}"
+                   href="{{ url_for('employee.employee_list', q=search, department=selected_department, sort=sort, order=order, page=p) }}">{{ p }}</a>
+                {% else %}
+                <span class="page-link disabled">…</span>
+                {% endif %}
+            {% endfor %}
+
+            <a class="page-link {{ 'disabled' if not pagination.has_next else '' }}"
+               href="{{ url_for('employee.employee_list', q=search, department=selected_department, sort=sort, order=order, page=pagination.next_num or pagination.pages) }}">›</a>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <p>No employees match your filters.</p>
+        <a href="{{ url_for('employee.employee_list') }}" class="btn btn-outline btn-sm">Reset filters</a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

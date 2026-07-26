@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block page_title %}Employee detail{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>{{ employee.name }}</h1>
+        <p>Employee #{{ employee.id }}</p>
+    </div>
+    <div style="display:flex; gap:.5rem;">
+        {% if current_user.is_admin %}
+        <a href="{{ url_for('employee.employeeUpdate', id=employee.id) }}" class="btn btn-outline">Edit</a>
+        {% endif %}
+        <a href="{{ url_for('employee.employee_list') }}" class="btn btn-ghost">Back to list</a>
+    </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="detail-grid">
+        <div class="detail-item">
+            <div class="label">Full name</div>
+            <div class="value">{{ employee.name }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="label">Email</div>
+            <div class="value">{{ employee.email }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="label">Department</div>
+            <div class="value"><span class="badge badge-sage">{{ employee.department }}</span></div>
+        </div>
+        <div class="detail-item">
+            <div class="label">Salary</div>
+            <div class="value">${{ "%.2f"|format(employee.salary) }}</div>
+        </div>
+        <div class="detail-item">
+            <div class="label">Joined</div>
+            <div class="value">{{ employee.date_joined.strftime('%d %b %Y') }}</div>
+        </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block page_title %}Departments{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Departments</h1>
+        <p>Headcount and average pay by department.</p>
+    </div>
+</div>
+
+{% if departments %}
+<div class="stat-grid">
+    {% for dept, headcount, avg_salary in departments %}
+    <div class="stat-card">
+        <div class="stat-label">{{ dept }}</div>
+        <div class="stat-value">{{ headcount }}</div>
+        <div class="stat-sub">avg ${{ "%.0f"|format(avg_salary) }} &middot; {{ 'employee' if headcount == 1 else 'employees' }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <p>No departments yet — they'll show up here once employees are added.</p>
+        {% if current_user.is_admin %}
+        <a href="{{ url_for('employee.employeeAdd') }}" class="btn btn-outline btn-sm">Add an employee</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

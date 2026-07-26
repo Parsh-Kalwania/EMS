@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Welcome back, {{ current_user.name.split(' ')[0] }}</h1>
+        <p>Here's what's happening across the team today.</p>
+    </div>
+    {% if current_user.is_admin %}
+    <a href="{{ url_for('employee.employeeAdd') }}" class="btn btn-primary">+ Add employee</a>
+    {% endif %}
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total employees</div>
+        <div class="stat-value">{{ total_employees }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Departments</div>
+        <div class="stat-value">{{ total_departments }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Average salary</div>
+        <div class="stat-value">${{ "%.0f"|format(avg_salary) }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">System users</div>
+        <div class="stat-value">{{ total_users }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Recently added employees</h3>
+    </div>
+    {% if recent_employees %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Email</th>
+                <th>Joined</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in recent_employees %}
+            <tr>
+                <td class="cell-name">{{ emp.name }}</td>
+                <td><span class="badge badge-sage">{{ emp.department }}</span></td>
+                <td>{{ emp.email }}</td>
+                <td>{{ emp.date_joined.strftime('%d %b %Y') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p>No employees yet. {% if current_user.is_admin %}<a href="{{ url_for('employee.employeeAdd') }}">Add your first one</a>.{% endif %}</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
